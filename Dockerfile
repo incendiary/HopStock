@@ -1,7 +1,7 @@
 # ─── Stage 1: builder ─────────────────────────────────────────────────────────
 # Full install + client build. Needs native build tools for better-sqlite3.
 # node:22-alpine
-FROM node:22-alpine@sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402 AS builder
+FROM node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS builder
 
 # Build tools required to compile better-sqlite3 native addon
 RUN apk add --no-cache python3 make g++
@@ -25,7 +25,7 @@ RUN npm run build
 # ─── Stage 2: runtime ─────────────────────────────────────────────────────────
 # Lean production image — no devDeps, no client tooling, no build tools.
 # node:22-alpine
-FROM node:22-alpine@sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402 AS runtime
+FROM node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS runtime
 
 WORKDIR /app
 

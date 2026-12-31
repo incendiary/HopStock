@@ -1,7 +1,6 @@
 <template>
   <h1 class="meta__name">
-    <span v-if="item.icon" class="meta__icon">{{ item.icon }}</span
-    >{{ item.name }}
+    <span v-if="item.icon" class="meta__icon">{{ item.icon }}</span>{{ item.name }}
   </h1>
 
   <div class="meta__badges">
