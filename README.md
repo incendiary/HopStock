@@ -315,9 +315,8 @@ This project uses a layered pre-commit pipeline covering both secret detection a
 - **gitleaks** — pattern-based secret detection
 - **ESLint** — Vue 3 + JS code quality (client source files)
 
-CI runs on every push and pull request:
-- `.github/workflows/secret-scan.yml` — gitleaks secret scan
-- `.github/workflows/ci.yml` — ESLint → tests (server + client) → production build (each stage gates the next)
+CI runs on every pull request and before an image is published:
+- `.github/workflows/ci.yml` — gitleaks (pull requests), ESLint, tests (server + client), and production build in one job, then a Docker smoke test
 
 To install the pre-commit hooks locally:
 
