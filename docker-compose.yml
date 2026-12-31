@@ -1,0 +1,30 @@
+services:
+  hopstock:
+    # Release v3.0.0 (image tags have no "v")
+    image: ghcr.io/incendiary/hopstock:3.0.0
+    ports:
+      - "3000:3000"
+    volumes:
+      # Bind-mount a host directory so data survives image updates and is
+      # easy to back up. Change the host path to suit your setup.
+      # Proxmox recommended: /opt/hopstock/data
+      # The host directory must be owned by uid 1000 (the container's node user):
+      #   chown -R 1000:1000 /opt/hopstock/data
+      - /opt/hopstock/data:/data
+    environment:
+      PORT: "3000"
+      # Uncomment to enable receipt scanning:
+      # ANTHROPIC_API_KEY: "sk-ant-..."
+      # Required shared access token for /api and /uploads (see README). Put it in a
+      # .env file beside this one: HOPSTOCK_TOKEN=<output of openssl rand -hex 32>
+      HOPSTOCK_TOKEN: "${HOPSTOCK_TOKEN:?set HOPSTOCK_TOKEN in a .env file beside docker-compose.yml}"
+      # Set to the number of reverse proxies in front of HopStock (see README):
+      # TRUST_PROXY: "1"
+      # Backup settings (defaults shown):
+      # BACKUP_INTERVAL_HOURS: "24"
+      # BACKUP_KEEP: "7"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
