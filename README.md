@@ -34,7 +34,7 @@ Current version: v3.0.0. Read the [changelog](CHANGELOG.md) before upgrading: it
 
 ## Setup
 
-> **Prerequisites: Node.js ≥ 22.9, npm**
+> **Prerequisites: npm, and Node.js 22.22.2 or later in the 22 line, 24.15.0 or later in the 24 line, or 26**
 >
 > Check your version: `node --version`
 >

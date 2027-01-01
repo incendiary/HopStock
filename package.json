@@ -2,7 +2,7 @@
   "name": "hopstock",
   "version": "3.0.0",
   "private": true,
-  "engines": { "node": ">=22.9" },
+  "engines": { "node": "^22.22.2 || ^24.15.0 || ^26.0.0" },
   "workspaces": ["server", "client"],
   "scripts": {
     "dev": "trap 'kill 0' EXIT; npm run dev -w server & npm run dev -w client; wait",

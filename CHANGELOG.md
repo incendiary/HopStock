@@ -8,7 +8,7 @@
 - Without a token, HopStock listens on this machine only and answers only to loopback host names, even when `HOST` is set.
 - Cross-site browser requests that change data are refused.
 - Lending an item that is already on loan returns 409.
-- Node.js 22.9 or later is required.
+- Node.js 22.22.2 or later in the 22 line, 24.15.0 or later in the 24 line, or 26 is required.
 - `/api/stats`: `valueSummary.total_value` is replaced by `totals`, one total per currency.
 - A backup interval above 596 hours stops the server at start-up.
 - The licence is now PolyForm Noncommercial 1.0.0.
