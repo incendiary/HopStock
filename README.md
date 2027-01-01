@@ -68,7 +68,7 @@ npm install
 npm run dev
 ```
 
-`npm run dev` serves the app at `http://localhost:5173`, with the API on port 3000.
+`npm run dev` serves the app at `http://localhost:5173`, with the API on port 3000 (or `PORT` from `.env`).
 
 ---
 
