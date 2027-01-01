@@ -88,4 +88,28 @@ describe('saving again after a failed step', () => {
     expect(api.updateRoutine).toHaveBeenCalledWith(9, expect.anything());
     expect(api.attachEquipment).toHaveBeenCalledTimes(2);
   });
+
+  it('detaches equipment removed after a partly failed save', async () => {
+    api.getEquipment.mockResolvedValue([
+      { id: 1, name: 'Kettle' },
+      { id: 2, name: 'Pump' },
+    ]);
+    api.createRoutine.mockResolvedValue({ id: 9 });
+    api.updateRoutine.mockResolvedValue({ id: 9 });
+    api.attachEquipment.mockImplementation((_, id) =>
+      id === 2 ? Promise.reject(new Error('offline')) : Promise.resolve({}),
+    );
+    const w = mount(RoutineForm);
+    await flushPromises();
+    const [kettle, pump] = w.findAll('.equip-chip');
+    await kettle.trigger('click');
+    await pump.trigger('click');
+    await submit(w);
+
+    await kettle.trigger('click');
+    await pump.trigger('click');
+    await submit(w);
+
+    expect(api.detachEquipment).toHaveBeenCalledWith(9, 1);
+  });
 });
