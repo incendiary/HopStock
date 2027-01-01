@@ -2,7 +2,7 @@
 
 A lightweight local homebrew equipment inventory app. Catalogue your gear with photos, track condition, and get a clear picture of what you own.
 
-Current version: v3.0.0. Read the [changelog](CHANGELOG.md) before upgrading: it lists the breaking changes.
+Current version: v3.0.1. Read the [changelog](CHANGELOG.md) before upgrading: it lists the breaking changes.
 
 ---
 
@@ -45,7 +45,7 @@ Current version: v3.0.0. Read the [changelog](CHANGELOG.md) before upgrading: it
 > ```
 > Or install via [Homebrew](https://brew.sh): `brew install node@22 && brew link node@22`
 
-Download release [v3.0.0](https://github.com/incendiary/HopStock/releases/tag/v3.0.0), extract it, then in the extracted folder:
+Download release [v3.0.1](https://github.com/incendiary/HopStock/releases/tag/v3.0.1), extract it, then in the extracted folder:
 
 ```bash
 npm install

@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.0.1
+
+- The restore steps in the README no longer touch your data until the archive has opened, and keep the previous database and photos.
+- CSV import rejects text after a closing quote, instead of merging rows.
+- A failed import shows the reason for each row.
+- Equipment unticked after a partly failed routine save is now removed.
+- Login and status answer 429 while an address is blocked, and the app shows the login screen.
+- The stated Node.js minimum matches what the dependencies need.
+- The development proxy follows `PORT`.
+
 ## 3.0.0
 
 ### Breaking changes
