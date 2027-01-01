@@ -43,3 +43,7 @@ backups/
 
 # Claude Code
 .claude/
+
+# Left by the restore steps in the README
+restore.*/
+before-restore.*/
