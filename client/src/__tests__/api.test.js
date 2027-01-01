@@ -40,6 +40,16 @@ describe('request()', () => {
     expect(err.message).toBe('name is required, bad date');
   });
 
+  it('shows the row and message of each import error', async () => {
+    const errors = [
+      { row: 2, message: 'name is required' },
+      { row: 3, message: 'unknown category "x"' },
+    ];
+    mockFetch({ imported: 0, errors }, { ok: false, status: 422 });
+    const err = await api.importFile(new FormData()).catch((e) => e);
+    expect(err.message).toBe('Row 2: name is required, Row 3: unknown category "x"');
+  });
+
   it('falls back to "HTTP <status>" when the error body has no error field', async () => {
     mockFetch({}, { ok: false, status: 404 });
     const err = await api.getTags().catch((e) => e);

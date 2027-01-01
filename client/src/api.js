@@ -9,7 +9,9 @@ async function request(path, options = {}) {
       window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
     }
     const body = await res.json().catch(() => ({}));
-    throw Object.assign(new Error(body.error ?? body.errors?.join(', ') ?? `HTTP ${res.status}`), {
+    // Validation errors are strings; import errors are { row, message }
+    const errors = body.errors?.map((e) => (e.message ? `Row ${e.row}: ${e.message}` : e));
+    throw Object.assign(new Error(body.error ?? errors?.join(', ') ?? `HTTP ${res.status}`), {
       status: res.status,
     });
   }
