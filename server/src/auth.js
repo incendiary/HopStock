@@ -38,6 +38,17 @@ const MAX_WRONG = 10;
 const WRONG_WINDOW_MS = 15 * 60 * 1000;
 const failures = new Map();
 
+/** Milliseconds left on this client's block, or 0 */
+function blockedFor(req) {
+  const entry = failures.get(req.ip);
+  return entry && entry.wrong.size >= MAX_WRONG ? Math.max(0, entry.resetAt - Date.now()) : 0;
+}
+
+function tooMany(res, ms) {
+  res.set('Retry-After', String(Math.ceil(ms / 1000)));
+  return res.status(429).json({ error: 'Too many requests' });
+}
+
 /** 'ok', 'denied' or 'blocked' */
 function checkAuth(req) {
   const token = process.env.HOPSTOCK_TOKEN;
@@ -63,11 +74,7 @@ function checkAuth(req) {
 export function requireAuth(req, res, next) {
   const result = checkAuth(req);
   if (result === 'ok') return next();
-  if (result === 'blocked') {
-    const { resetAt } = failures.get(req.ip);
-    res.set('Retry-After', String(Math.ceil((resetAt - Date.now()) / 1000)));
-    return res.status(429).json({ error: 'Too many requests' });
-  }
+  if (result === 'blocked') return tooMany(res, blockedFor(req));
   res.status(401).json({ error: 'Authentication required' });
 }
 
@@ -105,8 +112,7 @@ export function rateLimit(max, windowMs) {
     }
     entry.count += 1;
     if (entry.count > max) {
-      res.set('Retry-After', String(Math.ceil((entry.resetAt - now) / 1000)));
-      return res.status(429).json({ error: 'Too many requests' });
+      return tooMany(res, entry.resetAt - now);
     }
     next();
   };
@@ -125,6 +131,8 @@ export const authRouter = Router();
 authRouter.post('/login', rateLimit(10, 15 * 60 * 1000), (req, res) => {
   const token = process.env.HOPSTOCK_TOKEN;
   if (!token) return res.json({ ok: true });
+  // A cookie set now would be refused on every request
+  if (blockedFor(req)) return tooMany(res, blockedFor(req));
   const supplied = req.body?.token;
   if (typeof supplied !== 'string' || !safeEqual(supplied, token)) {
     return res.status(401).json({ error: 'Invalid token' });
@@ -139,5 +147,8 @@ authRouter.post('/logout', (req, res) => {
 });
 
 authRouter.get('/status', (req, res) => {
-  res.json({ required: !!process.env.HOPSTOCK_TOKEN, authenticated: checkAuth(req) === 'ok' });
+  const required = !!process.env.HOPSTOCK_TOKEN;
+  const authenticated = checkAuth(req) === 'ok';
+  if (required && blockedFor(req)) return tooMany(res, blockedFor(req));
+  res.json({ required, authenticated });
 });

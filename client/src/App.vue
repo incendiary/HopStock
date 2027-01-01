@@ -76,8 +76,13 @@ onMounted(async () => {
     const status = await getAuthStatus();
     authRequired.value = status.required;
     if (status.required && !status.authenticated) locked.value = true;
-  } catch {
-    // Status unavailable: fall back to the per-request 401 handling
+  } catch (err) {
+    // 429: this address is blocked after wrong tokens, which only happens with a token set
+    if (err.status === 429) {
+      authRequired.value = true;
+      locked.value = true;
+    }
+    // Otherwise status is unavailable: fall back to the per-request 401 handling
   }
 });
 onUnmounted(() => window.removeEventListener(UNAUTHORIZED_EVENT, lock));
