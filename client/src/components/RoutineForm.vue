@@ -246,10 +246,6 @@ async function handleSubmit() {
   gap: 1rem;
 }
 
-.field__required {
-  color: var(--color-danger);
-}
-
 .field__hint {
   font-size: 0.8rem;
   color: var(--color-muted);

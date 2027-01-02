@@ -62,10 +62,6 @@ const notes = defineModel('notes', { type: String, default: '' });
 </script>
 
 <style scoped>
-.field__required {
-  color: var(--color-danger);
-}
-
 .field__textarea {
   resize: vertical;
 }

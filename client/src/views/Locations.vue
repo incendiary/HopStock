@@ -190,22 +190,9 @@ async function remove(loc) {
   gap: 0.75rem;
 }
 
-.field__required {
-  color: var(--color-danger);
-}
-
-.field__input {
-  padding: 0.5rem 0.75rem;
-  background: var(--color-input-bg);
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
-  color: var(--color-text);
-  font-size: 0.95rem;
-
-  &:focus {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 1px;
-  }
+.field__input:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
 }
 
 .form-error {

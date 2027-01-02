@@ -14,16 +14,11 @@ export function parsePrice(v) {
 
 export function parseDate(v, field) {
   if (v == null || v === '') return null;
-  const day = typeof v === 'string' ? /^(\d{4}-\d{2}-\d{2})(T.*)?$/.exec(v.trim())?.[1] : null;
-  // Round trip so that dates such as 31 February are refused rather than rolled over
-  const date = day ? new Date(`${day}T00:00:00Z`) : null;
-  if (
-    !date ||
-    Number.isNaN(date.getTime()) ||
-    !date.toISOString().startsWith(day) ||
-    Number.isNaN(Date.parse(v.trim())) // the time part, when there is one
-  ) {
+  const s = typeof v === 'string' ? v.trim() : '';
+  const day = /^(\d{4}-\d{2}-\d{2})(T.*)?$/.exec(s)?.[1];
+  // Date.parse checks the time part. The round trip refuses 31 February rather than rolling it over.
+  if (!day || Number.isNaN(Date.parse(s)) || !new Date(day).toJSON()?.startsWith(day)) {
     throw invalid(`invalid ${field} "${v}", use YYYY-MM-DD`);
   }
-  return v.trim();
+  return s;
 }
