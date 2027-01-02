@@ -48,6 +48,13 @@ describe('App auth gate', () => {
     expect(w.find('.view').exists()).toBe(false);
   });
 
+  it('shows the gate while this address is blocked', async () => {
+    mockFetch.mockImplementation(() => reply(429, { error: 'Too many requests' }));
+    const w = mountApp();
+    await flushPromises();
+    expect(w.find('.login-gate').exists()).toBe(true);
+  });
+
   it('shows the gate when any request returns 401', async () => {
     mockFetch.mockImplementation((url) =>
       url === '/api/auth/status'

@@ -216,10 +216,17 @@ async function handleSubmit() {
     const toAdd = [...attachedIds.value].filter((id) => !originalAttached.value.has(id));
     const toRemove = [...originalAttached.value].filter((id) => !attachedIds.value.has(id));
 
-    await Promise.all([
-      ...toAdd.map((id) => attachEquipment(saved.id, id)),
-      ...toRemove.map((id) => detachEquipment(saved.id, id)),
+    // Record each change that worked, so a retry after a partial failure starts from the truth
+    const results = await Promise.allSettled([
+      ...toAdd.map((id) =>
+        attachEquipment(saved.id, id).then(() => originalAttached.value.add(id)),
+      ),
+      ...toRemove.map((id) =>
+        detachEquipment(saved.id, id).then(() => originalAttached.value.delete(id)),
+      ),
     ]);
+    const failed = results.find((r) => r.status === 'rejected');
+    if (failed) throw failed.reason;
 
     emit('saved', saved);
   } catch (err) {

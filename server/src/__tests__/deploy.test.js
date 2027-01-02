@@ -34,6 +34,22 @@ describe('Dockerfile', () => {
   });
 });
 
+describe('minimum Node version', () => {
+  const json = (path) => JSON.parse(readFileSync(new URL(`../../../${path}`, import.meta.url)));
+
+  // .npmrc has engine-strict, so a stated minimum below a dependency's fails the install
+  it('is no lower than the locked jsdom needs, in package.json and the README', () => {
+    const needed = json('package-lock.json').packages['node_modules/jsdom'].engines.node;
+    const floors = needed.split(' || ').filter((r) => r.startsWith('^'));
+    const readme = readFileSync(new URL('../../../README.md', import.meta.url), 'utf8');
+    for (const path of ['package.json', 'client/package.json']) {
+      expect(json(path).engines.node.split(' || ')).toEqual(expect.arrayContaining(floors));
+      expect(json(path).engines.node).not.toContain('>=22');
+    }
+    for (const floor of floors) expect(readme).toContain(floor.slice(1));
+  });
+});
+
 describe('publishing an image', () => {
   const workflow = (name) =>
     readFileSync(new URL(`../../../.github/workflows/${name}`, import.meta.url), 'utf8');

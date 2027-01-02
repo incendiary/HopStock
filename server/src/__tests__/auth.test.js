@@ -226,9 +226,22 @@ describe('guessing through Authorization or the cookie', () => {
     const status = await request(app)
       .get('/api/auth/status')
       .set('Cookie', `hopstock_token=${TOKEN}`);
-    expect(status.body.authenticated).toBe(false);
+    expect(status.status).toBe(429);
     vi.setSystemTime(clock + 15 * MIN + 1);
     expect((await right()).status).toBe(200);
+  });
+
+  it('refuses login and status while blocked, instead of setting a useless cookie', async () => {
+    for (let i = 0; i < 10; i++) await guess(i);
+    const login = await request(app).post('/api/auth/login').send({ token: TOKEN });
+    expect(login.status).toBe(429);
+    expect(login.headers['retry-after']).toBe('900');
+    expect(login.headers['set-cookie']).toBeUndefined();
+    expect((await request(app).get('/api/auth/status')).status).toBe(429);
+
+    vi.setSystemTime(clock + 15 * MIN + 1);
+    expect((await request(app).post('/api/auth/login').send({ token: TOKEN })).status).toBe(200);
+    expect((await request(app).get('/api/auth/status')).status).toBe(200);
   });
 
   it('counts one stale cookie once, however often it is sent', async () => {

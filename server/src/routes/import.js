@@ -26,7 +26,16 @@ function parseRows(text) {
     if (quoted) {
       if (c !== '"') field += c;
       else if (text[i + 1] === '"') field += text[++i];
-      else quoted = false;
+      else {
+        quoted = false;
+        // A stray quote would otherwise swallow the rows up to the next one
+        const fieldEnd = /[ \t\r]*(,|\n|$)/y;
+        fieldEnd.lastIndex = i + 1;
+        if (!fieldEnd.test(text)) {
+          const line = text.slice(0, i).split('\n').length;
+          throw new Error(`line ${line}: text after a closing quote`);
+        }
+      }
     } else if (c === '"' && field === '') {
       quoted = true;
     } else if (c === ',') {

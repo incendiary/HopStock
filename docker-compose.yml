@@ -1,7 +1,7 @@
 services:
   hopstock:
-    # Release v3.0.0 (image tags have no "v")
-    image: ghcr.io/incendiary/hopstock:3.0.0
+    # Release v3.0.1 (image tags have no "v")
+    image: ghcr.io/incendiary/hopstock:3.0.1
     ports:
       - "3000:3000"
     volumes:

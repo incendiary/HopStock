@@ -2,7 +2,7 @@
 
 A lightweight local homebrew equipment inventory app. Catalogue your gear with photos, track condition, and get a clear picture of what you own.
 
-Current version: v3.0.0. Read the [changelog](CHANGELOG.md) before upgrading: it lists the breaking changes.
+Current version: v3.0.1. Read the [changelog](CHANGELOG.md) before upgrading: it lists the breaking changes.
 
 ---
 
@@ -34,7 +34,7 @@ Current version: v3.0.0. Read the [changelog](CHANGELOG.md) before upgrading: it
 
 ## Setup
 
-> **Prerequisites: Node.js ≥ 22.9, npm**
+> **Prerequisites: npm, and Node.js 22.22.2 or later in the 22 line, 24.15.0 or later in the 24 line, or 26**
 >
 > Check your version: `node --version`
 >
@@ -45,7 +45,7 @@ Current version: v3.0.0. Read the [changelog](CHANGELOG.md) before upgrading: it
 > ```
 > Or install via [Homebrew](https://brew.sh): `brew install node@22 && brew link node@22`
 
-Download release [v3.0.0](https://github.com/incendiary/HopStock/releases/tag/v3.0.0), extract it, then in the extracted folder:
+Download release [v3.0.1](https://github.com/incendiary/HopStock/releases/tag/v3.0.1), extract it, then in the extracted folder:
 
 ```bash
 npm install
@@ -68,7 +68,7 @@ npm install
 npm run dev
 ```
 
-`npm run dev` serves the app at `http://localhost:5173`, with the API on port 3000.
+`npm run dev` serves the app at `http://localhost:5173`, with the API on port 3000 (or `PORT` from `.env`).
 
 ---
 
@@ -173,32 +173,47 @@ The app creates these paths on first run, inside the data directory you made.
 
 The app writes an archive of the database and photos every 24 hours, and on **Backup now** on the dashboard. Use these rather than copying `hopstock.db` while the app is running, which can lose recent changes. Copy them somewhere else as well.
 
-To restore with Docker, from the folder holding `docker-compose.yml`, using the name of the archive you want (leave out `sudo` if you are already root, as in the Proxmox container):
+To restore with Docker, from the folder holding `docker-compose.yml`, using the name of the archive you want (leave out `sudo` if you are already root, as in the Proxmox container). Paste the whole block:
 
 ```bash
-docker compose stop
-cd /opt/hopstock/data
-sudo mv uploads uploads.old
-sudo rm -f hopstock.db-wal hopstock.db-shm
-sudo tar -xzf backups/hopstock-backup-YYYY-MM-DDTHH-MM-SS.tar.gz
-sudo chown -R 1000:1000 hopstock.db uploads
-cd -
-docker compose start
+(
+  set -e
+  docker compose stop
+  cd /opt/hopstock/data
+  new=$(sudo mktemp -d restore.XXXXXX)
+  sudo tar -xzf backups/hopstock-backup-YYYY-MM-DDTHH-MM-SS.tar.gz -C "$new"
+  sudo chown -R 1000:1000 "$new/hopstock.db" "$new/uploads"
+  old=$(sudo mktemp -d before-restore.XXXXXX)
+  for f in hopstock.db hopstock.db-wal hopstock.db-shm uploads; do
+    [ ! -e "$f" ] || sudo mv "$f" "$old/"
+  done
+  sudo mv "$new/hopstock.db" "$new/uploads" .
+  sudo rmdir "$new"
+)
+[ $? -eq 0 ] && docker compose start
 ```
 
 To restore a source install, stop the app, then from the repository root:
 
 ```bash
-mkdir restore
-tar -xzf backups/hopstock-backup-YYYY-MM-DDTHH-MM-SS.tar.gz -C restore
-mv server/uploads server/uploads.old
-rm -f hopstock.db-wal hopstock.db-shm
-mv restore/hopstock.db hopstock.db
-mv restore/uploads server/uploads
-npm start
+(
+  set -e
+  new=$(mktemp -d restore.XXXXXX)
+  tar -xzf backups/hopstock-backup-YYYY-MM-DDTHH-MM-SS.tar.gz -C "$new"
+  test -f "$new/hopstock.db"
+  test -d "$new/uploads"
+  old=$(mktemp -d before-restore.XXXXXX)
+  for f in hopstock.db hopstock.db-wal hopstock.db-shm server/uploads; do
+    [ ! -e "$f" ] || mv "$f" "$old/"
+  done
+  mv "$new/hopstock.db" hopstock.db
+  mv "$new/uploads" server/uploads
+  rmdir "$new"
+)
+[ $? -eq 0 ] && npm start
 ```
 
-Delete `uploads.old` once you have checked the result.
+The app starts only if every step worked. If the archive cannot be opened, your data is untouched: correct the name and paste the block again. If a later step fails, move anything in the new `before-restore.*` folder back before you start the app. After a restore, the previous database and photos are in that folder (beside the database). Delete it once you have checked the result.
 
 ### Environment variables
 

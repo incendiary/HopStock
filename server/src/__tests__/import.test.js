@@ -58,6 +58,28 @@ function seedFixture() {
 }
 
 describe('Import API', () => {
+  it('rejects text after a closing quote instead of merging rows', async () => {
+    const csv = [
+      'name,category,notes',
+      'Kettle,kettle,"stray',
+      'Pump,kettle,ok',
+      'Keg,kettle,"also stray',
+    ].join('\n');
+    const res = await upload(csv, 'stray.csv');
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/line 4: text after a closing quote/);
+  });
+
+  it('still accepts spaces, tabs or a stray CR after a closing quote', async () => {
+    const res = await upload('name,category,notes\n"A" ,kettle,"x"\t\n"B",kettle,"y"\r', 'ws.csv');
+    expect(res.body).toMatchObject({ imported: 2, skipped: 0 });
+  });
+
+  it('accepts a closing quote before a comma, a line end or the end of the file', async () => {
+    const res = await upload('name,category,notes\r\n"A, 1",kettle,"x"\r\n"B",kettle,"y"', 'q.csv');
+    expect(res.body).toMatchObject({ imported: 2, skipped: 0 });
+  });
+
   beforeEach(clearAll);
 
   it('round-trips every exported field through JSON and de-duplicates a second import', async () => {
